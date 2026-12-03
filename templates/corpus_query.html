@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Consulta de Corpus</h2>
+    <p>Vista resumen de entradas del corpus. Usa "Ver" para abrir la entrada completa.</p>
+    <p><a href="{{ url_for('corpus') }}" class="button">+ Añadir nueva entrada</a></p>
+  </div>
+
+  {% if entries %}
+    <div class="card">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background-color: #f0f0f0;">
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Dirección</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Resumen ES</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Resumen IT</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Categoría</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Origen</th>
+              <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">{{ entry.direction }}</td>
+                <td style="padding: 10px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ entry.es_text[:100] or '—' }}</td>
+                <td style="padding: 10px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ entry.it_text[:100] or '—' }}</td>
+                <td style="padding: 10px;">{{ entry.category }}</td>
+                <td style="padding: 10px;">{{ entry.source }}</td>
+                <td style="padding: 10px; text-align: center;">
+                  <a href="{{ url_for('corpus_entry_detail', entry_id=entry.id) }}" style="display: inline-block; padding: 8px 12px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; cursor: pointer;">👁️ Ver</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top: 15px; color: #666; font-size: 0.9em;"><strong>Total:</strong> {{ entries|length }} entrada(s)</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>No hay entradas en el corpus. <a href="{{ url_for('corpus') }}">Añade una ahora</a>.</p>
+    </div>
+  {% endif %}
+{% endblock %}

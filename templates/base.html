@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Corpus ES↔IT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Corpus ES↔IT</h1>
+        <nav>
+          <a href="{{ url_for('index') }}">Inicio</a>
+          <div class="nav-dropdown">
+            <span class="nav-dropdown-toggle">Corpus</span>
+            <div class="nav-dropdown-menu">
+              <a href="{{ url_for('corpus') }}">➕ Añadir</a>
+              <a href="{{ url_for('corpus_query') }}">🔎 Consultar</a>
+            </div>
+          </div>
+          <div class="nav-dropdown">
+            <span class="nav-dropdown-toggle">Glosario</span>
+            <div class="nav-dropdown-menu">
+              <a href="{{ url_for('glossary') }}">➕ Añadir</a>
+              <a href="{{ url_for('glossary_items_list') }}">🔎 Consultar</a>
+            </div>
+          </div>
+          <a href="{{ url_for('search') }}">Buscar</a>
+          <a href="{{ url_for('upload') }}">Subir documento</a>
+          <div class="nav-dropdown">
+            <span class="nav-dropdown-toggle">Gestionar</span>
+            <div class="nav-dropdown-menu">
+              <a href="{{ url_for('corpus_entries_list') }}">📚 Corpus</a>
+              <a href="{{ url_for('glossary_items_list') }}">🧾 Glosario</a>
+              <a href="{{ url_for('documents_list') }}">📄 Documentos</a>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      Corpus paralelo local con SQLite. Diseñado para migrar a MariaDB en el futuro.
+    </footer>
+  </body>
+</html>

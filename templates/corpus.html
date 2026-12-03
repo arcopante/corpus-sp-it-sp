@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Corpus paralelo</h2>
+    <p>Añade pares de frases alineadas y marca la categoría del texto. Puedes usarlo en ambos sentidos: ES→IT o IT→ES.</p>
+    <form method="post">
+      <label for="direction">Dirección</label>
+      <select id="direction" name="direction">
+        <option value="es-it">Español → Italiano</option>
+        <option value="it-es">Italiano → Español</option>
+      </select>
+      <label for="es_text">Texto en español</label>
+      <textarea id="es_text" name="es_text" rows="3"></textarea>
+      <label for="it_text">Texto en italiano</label>
+      <textarea id="it_text" name="it_text" rows="3"></textarea>
+      <p>Deja vacío el campo de destino para completar la traducción con IA después.</p>
+      <label for="category">Categoría</label>
+      <select id="category" name="category">
+        <option value="general">General</option>
+        <option value="legal">Legal</option>
+        <option value="comercial">Comercial</option>
+        <option value="formal">Formal</option>
+        <option value="técnico">Técnico</option>
+      </select>
+      <label for="source">Origen</label>
+      <input id="source" name="source" type="text" value="manual" placeholder="manual, importado, IA" />
+      <input type="submit" value="Guardar en corpus" />
+    </form>
+  </div>
+
+{% endblock %}

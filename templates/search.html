@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Búsqueda en contexto</h2>
+    <form method="get">
+      <label for="q">Buscar palabra o término</label>
+      <input id="q" name="q" type="text" value="{{ query }}" required />
+      <label for="direction">Dirección</label>
+      <select id="direction" name="direction">
+        <option value="es-it" {% if direction == 'es-it' %}selected{% endif %}>ES→IT</option>
+        <option value="it-es" {% if direction == 'it-es' %}selected{% endif %}>IT→ES</option>
+      </select>
+      <label for="category">Categoría</label>
+      <select id="category" name="category">
+        <option value="">Todas</option>
+        {% for cat in available_categories %}
+          <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <label for="with_document" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; margin-bottom: 12px; white-space: nowrap;">
+        <input id="with_document" name="with_document" type="checkbox" value="1" style="width: auto; margin: 0;" {% if with_document %}checked{% endif %} />
+        Solo resultados con documento vinculado
+      </label>
+      <input type="submit" value="Buscar" />
+    </form>
+  </div>
+
+  {% if query %}
+    <div class="card">
+      <h3>Resultados en el corpus</h3>
+      {% if entries %}
+        <form method="get" style="margin-bottom: 15px;">
+          <input type="hidden" name="q" value="{{ query }}" />
+          <input type="hidden" name="direction" value="{{ direction }}" />
+          <input type="hidden" name="category" value="{{ category }}" />
+          {% if with_document %}
+            <input type="hidden" name="with_document" value="1" />
+          {% endif %}
+          <label for="entry_id">Selecciona un resultado</label>
+          <select id="entry_id" name="entry_id" onchange="this.form.submit()">
+            {% for entry in entries %}
+              <option value="{{ entry.id }}" {% if selected_entry and selected_entry.id == entry.id %}selected{% endif %}>
+                #{{ loop.index }} | {{ entry.source_display }} | {{ entry.category }}
+              </option>
+            {% endfor %}
+          </select>
+        </form>
+
+        <div style="margin-bottom: 10px; font-size: 0.95em; color: #666;">
+          <strong>Fuente:</strong> {{ selected_entry.source_display }}
+          {% if selected_entry.document_id %}
+            | <a href="{{ url_for('document_detail', document_id=selected_entry.document_id) }}">Ver documento</a>
+          {% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+          <div>
+            <h4 style="margin: 0 0 8px 0;">Texto ES</h4>
+            <div style="white-space: pre-wrap; line-height: 1.6; background: #f9f9f9; padding: 12px; border-radius: 4px; border-left: 4px solid #007bff;">{{ selected_entry.es_text | safe }}</div>
+          </div>
+          <div>
+            <h4 style="margin: 0 0 8px 0;">Texto IT</h4>
+            <div style="white-space: pre-wrap; line-height: 1.6; background: #f9f9f9; padding: 12px; border-radius: 4px; border-left: 4px solid #28a745;">{{ selected_entry.it_text | safe }}</div>
+          </div>
+        </div>
+      {% else %}
+        <p>No se encontraron coincidencias en el corpus.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Resultados en el glosario</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ES</th>
+            <th>IT</th>
+            <th>Categoría</th>
+            <th>Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in glossary %}
+            <tr>
+              <td>{{ item.term_es | safe }}</td>
+              <td>{{ item.term_it | safe }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.note | safe }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4">No se encontraron coincidencias en el glosario.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

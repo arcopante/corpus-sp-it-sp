@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Gestionar Glosario</h2>
+    <p><a href="{{ url_for('glossary') }}" class="button">+ Añadir nuevo término</a></p>
+    <form method="get" style="margin-top: 15px; display: flex; gap: 10px; align-items: end; flex-wrap: wrap;">
+      <div>
+        <label for="q">Buscar término o nota</label>
+        <input id="q" name="q" type="text" value="{{ query or '' }}" placeholder="Ej. contrato" />
+      </div>
+      <div>
+        <label for="category">Categoría</label>
+        <select id="category" name="category">
+          <option value="">Todas</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <input type="submit" value="Filtrar" style="height: 46px;" />
+        <button type="button" onclick="window.location.href='{{ url_for('glossary_items_list') }}'" style="height: 46px;">Limpiar</button>
+      </div>
+    </form>
+  </div>
+
+  {% if items %}
+    <div class="card">
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background-color: #f0f0f0;">
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">ES</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">IT</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Categoría</th>
+              <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Nota</th>
+              <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">{{ item.term_es }}</td>
+                <td style="padding: 10px;">{{ item.term_it or '—' }}</td>
+                <td style="padding: 10px;">{{ item.category }}</td>
+                <td style="padding: 10px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ item.note or '—' }}</td>
+                <td style="padding: 10px; text-align: center;">
+                  <form action="{{ url_for('enrich_glossary', item_id=item.id) }}" method="post" style="display: inline;">
+                    <button type="submit" style="display: inline-block; padding: 8px 12px; background: #007bff; color: white; border-radius: 4px; border: none; margin: 2px; font-size: 0.9em; cursor: pointer;">✦ Enriquecer</button>
+                  </form>
+                  <a href="{{ url_for('edit_glossary_item', item_id=item.id) }}" style="display: inline-block; padding: 8px 12px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; margin: 2px; font-size: 0.9em; cursor: pointer;">✏️ Editar</a>
+                  <form action="{{ url_for('delete_glossary_item', item_id=item.id) }}" method="post" style="display: inline;" onsubmit="return confirm('¿Eliminar este término?');">
+                    <button type="submit" style="display: inline-block; padding: 8px 12px; background: #dc3545; color: white; border-radius: 4px; border: none; margin: 2px; font-size: 0.9em; cursor: pointer;">🗑️ Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top: 15px; color: #666; font-size: 0.9em;"><strong>Total:</strong> {{ items|length }} término(s)</p>
+    </div>
+  {% else %}
+    <div class="card">
+      {% if query or category %}
+        <p>No hay resultados para los filtros seleccionados. <a href="{{ url_for('glossary_items_list') }}">Quitar filtros</a>.</p>
+      {% else %}
+        <p>No hay términos en el glosario. <a href="{{ url_for('glossary') }}">Añade uno ahora</a>.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

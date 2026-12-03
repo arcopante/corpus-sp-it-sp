@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Documento: {{ document.filename }}</h2>
+    <p>Subido: {{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    <p><strong>Tamaño:</strong> Original: {{ document.content|length if document.content else 0 }} caracteres, {{ (document.content.split() if document.content else [])|length }} palabras
+    {% if translations %}
+      | Traducción: 
+      {% set first_translation = translations[0] %}
+      {% if first_translation.direction == 'es-it' %}
+        {{ first_translation.it_text|length if first_translation.it_text else 0 }} caracteres, {{ (first_translation.it_text.split() if first_translation.it_text else [])|length }} palabras
+      {% else %}
+        {{ first_translation.es_text|length if first_translation.es_text else 0 }} caracteres, {{ (first_translation.es_text.split() if first_translation.es_text else [])|length }} palabras
+      {% endif %}
+    {% endif %}
+    </p>
+    
+    <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{{ url_for('documents_list') }}" style="display: inline-block; padding: 10px 15px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em;">← Volver a documentos</a>
+      <a href="{{ url_for('edit_document', document_id=document.id) }}" style="display: inline-block; padding: 10px 15px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em;">✏️ Editar documento</a>
+      <form action="{{ url_for('delete_document', document_id=document.id) }}" method="post" style="display: inline;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este documento?');">
+        <button type="submit" style="display: inline-block; padding: 10px 15px; background: #dc3545; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em;">🗑️ Eliminar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Contenido del documento</h3>
+    
+    {% if translations %}
+      <!-- Dos columnas: Original y Traducción -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+        <div style="display: flex; flex-direction: column; height: 100%;">
+          <h4 style="margin-top: 0; color: #333; border-bottom: 2px solid #ddd; padding-bottom: 10px;">
+            📄 Documento Original
+            <span style="font-size: 0.85em; color: #666; font-weight: normal;">
+              ({{ document.content|length if document.content else 0 }} caracteres, {{ (document.content.split() if document.content else [])|length }} palabras)
+            </span>
+          </h4>
+          <div style="background: #f0f7ff; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px; max-height: 600px; overflow-y: auto; flex: 1;">
+            <div style="white-space: pre-wrap; line-height: 1.6; background: white; padding: 10px; border-radius: 3px; color: #333;">{{ document.content }}</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; height: 100%;">
+          <h4 style="margin-top: 0; color: #333; border-bottom: 2px solid #ddd; padding-bottom: 10px;">
+            🌐 Traducciones Disponibles
+            {% if translations %}
+              {% set first = translations[0] %}
+              <span style="font-size: 0.85em; color: #2196F3; font-weight: bold;">
+                {% if first.direction == 'es-it' %}
+                  ES → IT
+                {% else %}
+                  IT → ES
+                {% endif %}
+              </span>
+              <span style="font-size: 0.85em; color: #666; font-weight: normal;">
+                ({{ first.category }}{% if first.source == 'IA' %} | 🤖 IA{% elif first.source == 'doc+IA' %} | 📄+🤖 Doc+IA{% else %} | 📝 Manual{% endif %})
+              </span>
+              <span style="font-size: 0.85em; color: #666; font-weight: normal;">
+                {% if first.direction == 'es-it' %}
+                  ({{ first.it_text|length if first.it_text else 0 }} caracteres, {{ (first.it_text.split() if first.it_text else [])|length }} palabras)
+                {% else %}
+                  ({{ first.es_text|length if first.es_text else 0 }} caracteres, {{ (first.es_text.split() if first.es_text else [])|length }} palabras)
+                {% endif %}
+              </span>
+            {% endif %}
+          </h4>
+          <div style="background: #f0f7ff; padding: 15px; border-left: 4px solid #2196F3; border-radius: 4px; max-height: 600px; overflow-y: auto; flex: 1;">
+            <div style="background: white; padding: 10px; border-radius: 3px; color: #333;">
+{% for translation in translations %}
+              <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                <div style="white-space: pre-wrap; line-height: 1.6; margin: 0;">{% if translation.direction == 'es-it' %}{{ translation.it_text }}{% else %}{{ translation.es_text }}{% endif %}</div>
+              </div>
+{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <!-- Una sola columna: Solo el original -->
+      <h4 style="margin-top: 0; color: #333; border-bottom: 2px solid #ddd; padding-bottom: 10px;">
+        📄 Documento Original
+        <span style="font-size: 0.85em; color: #666; font-weight: normal;">
+          ({{ document.content|length if document.content else 0 }} caracteres, {{ (document.content.split() if document.content else [])|length }} palabras)
+        </span>
+      </h4>
+      <div style="background: #f0f7ff; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px; margin-bottom: 15px;">
+        <div style="white-space: pre-wrap; line-height: 1.6; background: white; padding: 10px; border-radius: 3px; color: #333;">{{ document.content }}</div>
+      </div>
+      <div style="margin-top: 15px; padding: 15px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px; color: #856404;">
+        <p style="margin: 0;"><strong>ℹ️ Información:</strong> Este documento aún no tiene traducciones en el corpus. Puedes guardarlo como entrada en el corpus arriba para generar traducciones.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Guardar documento en el corpus</h3>
+    <p>Selecciona la dirección y guarda el contenido como una entrada del corpus. Si no proporcionas el texto destino, puede completarlo IA.</p>
+    <form id="corpus-form" action="{{ url_for('document_to_corpus', document_id=document.id) }}" method="post" onsubmit="handleFormSubmit(event)">
+      <label for="direction">Dirección</label>
+      <select id="direction" name="direction">
+        <option value="es-it">Español → Italiano</option>
+        <option value="it-es">Italiano → Español</option>
+      </select>
+      <label for="category">Categoría</label>
+      <select id="category" name="category">
+        <option value="general">General</option>
+        <option value="legal">Legal</option>
+        <option value="comercial">Comercial</option>
+        <option value="formal">Formal</option>
+        <option value="técnico">Técnico</option>
+      </select>
+      <label for="target_text">Texto destino (opcional)</label>
+      <textarea id="target_text" name="target_text" rows="4" placeholder="Deja vacío para generar la traducción con IA"></textarea>
+      
+      <div id="submit-container" style="margin-top: 15px;">
+        <button id="submit-btn" type="submit">Guardar en corpus</button>
+      </div>
+
+      <div id="processing" style="display: none; margin-top: 15px; text-align: center;">
+        <div style="display: inline-block; padding: 15px; background: #e7f3ff; border-radius: 5px; border-left: 4px solid #2196F3;">
+          <div style="margin-bottom: 10px;">
+            <span style="display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #2196F3; border-radius: 50%; animation: spin 1s linear infinite;"></span>
+          </div>
+          <p style="margin: 0; font-weight: bold; color: #2196F3;">⏳ Procesando documento...</p>
+          <p style="margin: 5px 0 0 0; font-size: 0.9em; color: #0066cc;">Traduciendo y guardando en corpus...</p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+
+  <script>
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      
+      // Mostrar spinner
+      document.getElementById('processing').style.display = 'block';
+      document.getElementById('submit-container').style.display = 'none';
+      
+      // Deshabilitar todos los inputs
+      document.getElementById('direction').disabled = true;
+      document.getElementById('category').disabled = true;
+      document.getElementById('target_text').disabled = true;
+      
+      // Enviar el formulario después de mostrar el spinner
+      setTimeout(() => {
+        document.getElementById('corpus-form').submit();
+      }, 100);
+    }
+  </script>
+{% endblock %}

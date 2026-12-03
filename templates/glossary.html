@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Glosario bilingüe</h2>
+    <p>Añade términos especializados y notas de uso para cada entrada. El glosario apoya el corpus español‑italiano y italiano‑español.</p>
+    <p><a href="{{ url_for('glossary_items_list') }}" class="button">Gestionar Glosario</a></p>
+    <form method="post">
+      <label for="term_es">Término en español</label>
+      <input id="term_es" name="term_es" type="text" required />
+      <label for="term_it">Equivalente en italiano</label>
+      <input id="term_it" name="term_it" type="text" />
+      <label for="category">Categoría</label>
+      <select id="category" name="category">
+        <option value="general">General</option>
+        <option value="legal">Legal</option>
+        <option value="comercial">Comercial</option>
+        <option value="formal">Formal</option>
+        <option value="técnico">Técnico</option>
+      </select>
+      <label for="note">Nota de contexto</label>
+      <textarea id="note" name="note" rows="3"></textarea>
+      <input type="submit" value="Guardar término" />
+    </form>
+  </div>
+{% endblock %}

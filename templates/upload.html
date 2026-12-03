@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Importar documento</h2>
+    <p>Sube TXT, PDF, DOC, DOCX, RTF u ODT para extraer el texto y guardarlo en la base de datos.</p>
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="document" accept=".txt,.pdf,.doc,.docx,.rtf,.odt" required />
+      <input type="submit" value="Subir documento" />
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Documentos cargados</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Fecha</th>
+          <th>Vista previa</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in docs %}
+          <tr>
+            <td>{{ doc.filename }}</td>
+            <td>{{ doc.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><a href="{{ url_for('document_detail', document_id=doc.id) }}">Ver documento</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3">No se han subido documentos todavía.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Bienvenido al Corpus Español-Italiano / Italiano-Español</h2>
+    <p>Esta aplicación está diseñada para gestionar un corpus bidireccional, un glosario bilingüe y buscar ejemplos en contexto de forma local.</p>
+    <div>
+      <strong>Uso inicial:</strong>
+      <ul>
+        <li>Ve a <strong>Corpus</strong> para agregar frases alineadas ES→IT o IT→ES.</li>
+        <li>Ve a <strong>Glosario</strong> para añadir términos especializados.</li>
+        <li>Usa <strong>Buscar</strong> para encontrar palabras en frases y términos.</li>
+        <li>Ve a <strong>Subir documento</strong> para importar textos desde TXT, PDF, DOC, DOCX, RTF u ODT.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Estado actual</h3>
+      <p>Entradas en el corpus: <strong>{{ stats.entries }}</strong></p>
+      <p>Términos del glosario: <strong>{{ stats.terms }}</strong></p>
+      <p>Documentos subidos: <strong>{{ stats.documents }}</strong></p>
+    </div>
+  </div>
+{% endblock %}

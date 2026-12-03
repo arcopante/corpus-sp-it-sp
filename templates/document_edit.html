@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>Editar Documento: {{ document.filename }}</h2>
+    <p><strong>Subido:</strong> {{ document.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  </div>
+
+  <div class="card">
+    <form action="{{ url_for('update_document', document_id=document.id) }}" method="post">
+      <label for="content">Contenido del documento</label>
+      <textarea id="content" name="content" rows="15" placeholder="Edita el contenido aquí..." style="width: 100%; max-width: 100%; font-family: monospace;">{{ document.content }}</textarea>
+      
+      <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" style="display: inline-block; padding: 10px 15px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em;">Guardar cambios</button>
+        <a href="{{ url_for('document_detail', document_id=document.id) }}" style="display: inline-block; padding: 10px 15px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1em;">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" style="background: #f8f9fa;">
+    <p><strong>Información:</strong> Los cambios aquí editarán el contenido del documento original. Después de guardar, podrás convertir el documento a corpus con la traducción actualizada.</p>
+  </div>
+{% endblock %}
